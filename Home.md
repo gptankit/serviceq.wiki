@@ -25,26 +25,11 @@ ENDPOINTS=https://api.server2.com,https://api.server0.com:8000,https://api.serve
 ### Concurrency Peak
 --------------------
 
-ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, which all parallel services connect to. Both the active connections and buffered queue are governed by this limit.
+ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and buffered queue are governed by this limit.
 
 <pre>
 CONCURRENCY_PEAK=2048
 </pre>
-
-### Cluster State and Behaviour
--------------------------------
-
-_n-nodes cluster healthy, all nodes up_
-
-Active connections are forwarded to one of the nodes in the cluster. The choice of node is made after consulting with the routing algorithm, which is described later in the documentation. The maximum number of active connections are governed by CONCURRENCY_PEAK setting.
-
-_n-nodes cluster unhealthy, [1:n-1] nodes down_
-
-Process is same as above, except that the error rate increases, which is stored in a hashset against the service address.
-
-_n-nodes cluster unhealthy, n nodes down_
-
-Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remain in the queue until any one service is re-available. If there are active connections being accepted at the same time, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
 
 ### Deferred Requests
 ---------------------
@@ -56,7 +41,7 @@ Enable/Disable deferred queue
 ENABLE_DEFERRED_Q=true
 </pre>
 
-Format of Request to enable deferred queue for (Suffix ! if disabling for a single method+route combination). First token should always be method followed by optional route and optional !. This option only works if ENABLE_DEFERRED_Q=true. Examples -
+Format of Request to enable deferred queue for (Suffix ! if disabling for a single method+route combination). First token should always be method followed by optional route and optional !. This option only works if ENABLE_DEFERRED_Q=true. Few examples -
 <pre>
 DEFERRED_Q_REQUEST_FORMATS=ALL (buffer all)
 DEFERRED_Q_REQUEST_FORMATS=POST,PUT,PATCH,DELETE (buffer these methods)
@@ -64,7 +49,35 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders !,POST,PUT /orders,PATCH,DELETE (buffer 
 DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 </pre>
 
+### Cluster State and Behaviour
+-------------------------------
+
+_n-node cluster healthy, all nodes up_
+
+Active connections are forwarded to one of the nodes in the cluster. The choice of node is made after consulting with the routing algorithm, which is described later in the documentation. The maximum number of active connections are governed by CONCURRENCY_PEAK setting.
+
+_n-node cluster unhealthy, [1:n-1] nodes down_
+
+Process is same as above, except that the error rate increases, which is stored in a hashset against the service address.
+
+_n-node cluster unhealthy, n nodes down_
+
+Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remain in the queue until any one service is re-available. If there are active connections being accepted at the same time, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
+
 ### Routing Algorithm
 ---------------------
 
 ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of 2*n+1 retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
+
+### Client Responses
+--------------------
+
+If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, specific responses are provided.  For example -  
+
+<pre>
+Upstream Connected    - Tunneled Response
+All nodes are down    - 503 Service Unavailable
+Request Timed Out     - 504 Gateway Timeout
+Request Malformed     - 400 Bad Request
+Undeterministic Error - 502 Bad Gateway
+</pre>
