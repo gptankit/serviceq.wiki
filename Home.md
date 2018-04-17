@@ -49,12 +49,17 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders !,POST,PUT /orders,PATCH,DELETE (buffer 
 DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 </pre>
 
+### Routing Algorithm
+---------------------
+
+ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of 2*n+1 retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
+
 ### Cluster State and Behaviour
 -------------------------------
 
 _n-node cluster healthy, all nodes up_
 
-Active connections are forwarded to one of the nodes in the cluster. The choice of node is made after consulting with the routing algorithm, which is described later in the documentation. The maximum number of active connections are governed by CONCURRENCY_PEAK setting.
+Active connections are forwarded to one of the nodes in the cluster. The choice of node is made after consulting with the routing algorithm. The maximum number of active connections are governed by CONCURRENCY_PEAK setting.
 
 _n-node cluster unhealthy, [1:n-1] nodes down_
 
@@ -64,10 +69,14 @@ _n-node cluster unhealthy, n nodes down_
 
 Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remain in the queue until any one service is re-available. If there are active connections being accepted at the same time, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
 
-### Routing Algorithm
----------------------
+### Custom Response Headers
+---------------------------
 
-ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of 2*n+1 retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
+ServiceQ can add custom headers to the client responses. These are added as a pipe-separated list to CUSTOM_RESPONSE_HEADERS. Recommended to thoroughly test the headers before adding them as few of them can adversely affect the client.
+
+<pre>
+CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security:max-age=31536000|Server:sq v1.0
+</pre>
 
 ### Client Responses
 --------------------
