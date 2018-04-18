@@ -1,0 +1,35 @@
+Below are the default settings of sq.properties file. The functions of each are detailed in the documentation.
+
+<pre>
+#sq.properties
+
+#Port on which serviceq listens on
+LISTENER_PORT=5252
+
+#Protocol the endpoints listens on -- 'http' for both http/https
+PROTO=http
+
+#Endpoints seperated by comma (,) -- no spaces allowed, can be a combination of http/https
+ENDPOINTS=http://127.0.0.1:8001,http://127.0.0.1:8000
+
+#Concurrency peak defines how many max concurrent connections are allowed to the cluster of endpoints defined above
+CONCURRENCY_PEAK=2048
+
+#Enable deferred queue for requests on final failures (cluster down)
+ENABLE_DEFERRED_Q=true
+
+#Request format enables deferred queue on only the mentioned method and route -- picked up if ENABLE_DEFERRED_Q is true
+DEFERRED_Q_REQUEST_FORMATS=POST,PUT,PATCH,DELETE
+#DEFERRED_Q_REQUEST_FORMATS=POST /orders,PUT,PATCH,DELETE
+#DEFERRED_Q_REQUEST_FORMATS=ALL
+
+#Timeout (ms) is added to each outgoing request to endpoints, the existing timeouts are overriden, value of -1 means no timeout
+OUTGOING_REQUEST_TIMEOUT=300000
+
+#Custom response headers to be forwarded to client -- no spaces allowed
+#CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security:max-age=31536000|Server:sq v1.0
+CUSTOM_RESPONSE_HEADERS=Server:sq v1.0
+
+#Interval (ms) between two retries -- recommended 0 for best performance
+RETRY_GAP=0
+</pre>
