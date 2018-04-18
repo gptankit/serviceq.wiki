@@ -5,7 +5,7 @@ ServiceQ is a HTTP load balancer and request queue. All incoming HTTP/HTTPS requ
 ### Configuration
 -----------------
 
-All configurations are handled by file _sq.properties_. The permanent location of this file is /opt/serviceq/config/sq.properties. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added to a separate line and can be commented by a # prefix. 
+All configurations are handled by file _sq.properties_. The permanent location of this file is _/opt/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added to a separate line and can be commented by a # prefix. 
 
 <pre>
 LISTENER_PORT=5252
@@ -90,3 +90,15 @@ Request Timed Out     - 504 Gateway Timeout
 Request Malformed     - 400 Bad Request
 Undeterministic Error - 502 Bad Gateway
 </pre>
+
+### Error Detection and Logging
+
+ServiceQ detects and logs two types of errors: Service Unavailability (Error Code 1) and HTTP Request (Error Code 2) errors. The latter includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/opt/serviceq/logs/serviceq_error.log_ and follow this format -
+
+<pre>
+ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 1, SERVICE_DOWN]
+ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 2, TIMED_OUT]
+ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 2, TIMED_OUT]
+</pre>
+
+The errors detected by upstream are tunneled directly to client without logging.
