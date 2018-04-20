@@ -81,24 +81,26 @@ CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security:max-age=31536000|Server:sq v1.
 ### Client Responses
 --------------------
 
-If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, specific responses are provided.  For example -  
+If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
 
 <pre>
-Upstream Connected    - Tunneled Response
-All nodes are down    - 503 Service Unavailable
-Request Timed Out     - 504 Gateway Timeout
-Request Malformed     - 400 Bad Request
-Undeterministic Error - 502 Bad Gateway
+Upstream Connected            - Tunneled Response
+Concurrent Conn Limit Exceed  - 429 Too Many Requests ({"sq_msg": "Request Discarded"})
+All Nodes Are Down            - 503 Service Unavailable ({"sq_msg": "Request Buffered"})
+Request Timed Out             - 504 Gateway Timeout
+Request Malformed             - 400 Bad Request
+Undeterministic Error         - 502 Bad Gateway
 </pre>
 
 ### Error Detection and Logging
 
-ServiceQ detects and logs two types of errors: Service Unavailability (Error Code 1) and HTTP Request (Error Code 2) errors. The latter includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/opt/serviceq/logs/serviceq_error.log_ and follow this format -
+ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/opt/serviceq/logs/serviceq_error.log_ and follow this format -
 
 <pre>
-ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 1, SERVICE_DOWN]
-ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 2, TIMED_OUT]
-ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 2, TIMED_OUT]
+ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
+ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, UPSTREAM_DOWN]
+ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
+ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
 </pre>
 
-The errors detected by upstream are tunneled directly to client without logging.
+The data errors detected by upstream are tunneled directly to client without logging.
