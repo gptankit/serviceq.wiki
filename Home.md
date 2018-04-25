@@ -25,7 +25,7 @@ ENDPOINTS=https://api.server2.com,https://api.server0.com:8000,https://api.serve
 ### Concurrency Peak
 --------------------
 
-ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and buffered queue are governed by this limit. 
+ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services (any of ab, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and buffered queue are governed by this limit. 
 
 <pre>
 CONCURRENCY_PEAK=2048
@@ -54,7 +54,7 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 ### Routing Algorithm
 ---------------------
 
-ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of 2*n+1 retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
+ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of n retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
 
 ### Cluster State and Behaviour
 -------------------------------
@@ -77,7 +77,7 @@ Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferr
 ServiceQ can add custom headers to the client responses. These are added as a pipe-separated list to CUSTOM_RESPONSE_HEADERS. Recommended to thoroughly test the headers before adding them as few of them can adversely affect the client.
 
 <pre>
-CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security:max-age=31536000|Server:sq v1.0
+CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security: max-age=31536000|Server: serviceQ/v0.1
 </pre>
 
 ### Client Responses
