@@ -54,7 +54,7 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 ### Routing Algorithm
 ---------------------
 
-ServiceQ is built to use a combination of randomized and round robin approach to routing. The algorithm selects a random node at first and tries to forward the request. If this request fails, then rest of the nodes are selected in a round robin manner for a total of n retries, after which error is raised, and the request is queued, if eligible. This, in my opinion, gives a fair chance to all nodes and distributes load within 10% deviation (if we use 'number of servers' as the only metric).
+ServiceQ's approach to routing involves building an error feedback loop on top of random+roundrobin algorithm. The routing algorithm takes into account the retry attempt and current/past service state in order to choose the best route possible. Due to inclusion of error feedback, the probability of choosing an unhealthy node reduces over time. So, if all nodes are up, there is <5% deviation, and it increases if few nodes are deemed unhealthy. If all nodes are down and ServiceQ fails to successfully process the request, the request is queued, if eligible.
 
 ### Cluster State and Behaviour
 -------------------------------
@@ -95,6 +95,7 @@ Undeterministic Error         - 502 Bad Gateway
 </pre>
 
 ### Error Detection and Logging
+-------------------------------
 
 ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/opt/serviceq/logs/serviceq_error.log_ and follow this format -
 
