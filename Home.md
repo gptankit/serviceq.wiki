@@ -1,6 +1,6 @@
 # ServiceQ
 
-ServiceQ is a HTTP load balancer and request queue. All incoming HTTP/HTTPS requests are load balanced across multiple endpoints based on an intuitive algorithm and are buffered in case of network failures or api errors. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system. 
+ServiceQ is a HTTP load balancer and deferred request queue. All incoming HTTP/HTTPS requests are load balanced across multiple endpoints based on an intuitive algorithm and are buffered in case of network failures or api errors. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system. 
 
 ### Configuration
 -----------------
@@ -16,7 +16,7 @@ PROTO=http (same for http and https)
 ### Service Endpoints
 ---------------------
 
-The group of upstream services (1 or many) can be deployed on a set of servers/ports. They are added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoints list can contain a combination of services running on both http and https scheme.
+The group of upstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
 
 <pre>
 ENDPOINTS=https://api.server2.com,https://api.server0.com:8000,https://api.server1.com:8001
@@ -25,7 +25,7 @@ ENDPOINTS=https://api.server2.com,https://api.server0.com:8000,https://api.serve
 ### Concurrency Peak
 --------------------
 
-ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services (any of ab, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and buffered queue are governed by this limit. 
+ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services (any of ab, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and deferred queue are governed by this limit. 
 
 <pre>
 CONCURRENCY_PEAK=2048
@@ -54,7 +54,7 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 ### Routing Algorithm
 ---------------------
 
-ServiceQ's approach to routing involves building an error feedback loop on top of random+roundrobin algorithm. The routing algorithm takes into account the retry attempt and current/past service state in order to choose the best route possible. Due to inclusion of error feedback, the probability of choosing an unhealthy node reduces over time. So, if all nodes are up, there is <5% deviation, and it increases if few nodes are deemed unhealthy. If all nodes are down and ServiceQ fails to successfully process the request, the request is queued, if eligible.
+ServiceQ's approach to routing involves building an error feedback loop on top of randomized+roundrobin algorithm. The routing algorithm takes into account the retry attempt and current/past service state in order to choose the best route possible. Due to inclusion of error feedback, the probability of choosing an unhealthy node reduces over time. So, if all nodes are up, there is <5% deviation, and it increases if few nodes are deemed unhealthy. If all nodes are down and ServiceQ fails to successfully process the request, the request is queued to be processed later (if eligible).
 
 ### Cluster State and Behaviour
 -------------------------------
@@ -65,19 +65,19 @@ Active connections are forwarded to one of the nodes in the cluster. The choice 
 
 _n-node cluster unhealthy, [1:n-1] nodes down_
 
-Process is same as above, except that the error rate increases, which is stored in a hashset against the service address.
+Process is same as above, except that the error rate increases, which is stored in a hashset against the service address and logged to the disk with appropriate error code.
 
 _n-node cluster unhealthy, n nodes down_
 
-Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remain in the queue until any one service is re-available. If there are active connections being accepted at the same time, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
+Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remains in the queue until minimum of one service is re-available. If there are active connections being accepted at this moment, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
 
 ### Custom Response Headers
 ---------------------------
 
-ServiceQ can add custom headers to the client responses. These are added as a pipe-separated list to CUSTOM_RESPONSE_HEADERS. Recommended to thoroughly test the headers before adding them as few of them can adversely affect the client.
+ServiceQ can add custom headers to the client responses. These are added as a pipe-separated list to CUSTOM_RESPONSE_HEADERS. It is recommended to thoroughly test the headers before adding them as few of them can adversely affect the client.
 
 <pre>
-CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security: max-age=31536000|Server: serviceQ/v0.1
+CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security: max-age=31536000|Server: serviceq/v0.1
 </pre>
 
 ### Client Responses
