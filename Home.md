@@ -77,7 +77,7 @@ Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferr
 ServiceQ can add custom headers to the client responses. These are added as a pipe-separated list to CUSTOM_RESPONSE_HEADERS. It is recommended to thoroughly test the headers before adding them as few of them can adversely affect the client.
 
 <pre>
-CUSTOM_RESPONSE_HEADERS=Strict-Transport-Security: max-age=31536000|Server: serviceq/v0.1
+CUSTOM_RESPONSE_HEADERS=Connection: keep-alive|Server
 </pre>
 
 ### Client Responses
@@ -107,3 +107,20 @@ ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Co
 </pre>
 
 The data errors detected by upstream are tunneled directly to client without logging.
+
+### HTTP over TLS/SSL
+
+ServiceQ comes with HTTP over TLS/SSL support making proxy connections more secure. By default, SSL is disabled. User can enable it by setting SSL_ENABLE key and providing certificate and private key files.
+
+Enable SSL connections
+<pre>
+SSL_ENABLE=false
+</pre>
+
+Path to certificate and private key used for TLS handshake
+<pre>
+SSL_CERTIFICATE_FILE=/usr/certs/cert.pem
+SSL_PRIVATE_KEY_FILE=/usr/certs/key.pem
+</pre>
+
+To improve on the TLS performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key.
