@@ -123,4 +123,8 @@ SSL_CERTIFICATE_FILE=/usr/certs/cert.pem
 SSL_PRIVATE_KEY_FILE=/usr/certs/key.pem
 </pre>
 
-To improve on the TLS performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key.
+To improve on the TLS performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key. When using _keep-alive_, an optional timeout can be added after which the persistent TCP connection will be dropped and client has to re-establish connection.
+
+<pre>
+KEEP_ALIVE_TIMEOUT=120000
+</pre>
