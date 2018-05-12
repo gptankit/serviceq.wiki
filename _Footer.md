@@ -1,1 +1,1 @@
-Shoot Questions, Suggestions and Comments at ankit.gupta.iiith@gmail.com
+All Questions, Suggestions and Comments at ankit.gupta.iiith@gmail.com
