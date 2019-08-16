@@ -5,7 +5,7 @@ ServiceQ is a HTTP load balancer and deferred request queue. All incoming HTTP/H
 ### Configuration
 -----------------
 
-All configurations are handled by file _sq.properties_. The permanent location of this file is _/opt/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added to a separate line and can be commented by a # prefix. 
+All configurations are handled by file _sq.properties_. The permanent location of this file is _/usr/local/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added to a separate line and can be commented by a # prefix. 
 
 <pre>
 LISTENER_PORT=5252
@@ -97,7 +97,7 @@ Undeterministic Error         - 502 Bad Gateway
 ### Error Detection and Logging
 -------------------------------
 
-ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/opt/serviceq/logs/serviceq_error.log_ and follow this format -
+ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
 
 <pre>
 ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
