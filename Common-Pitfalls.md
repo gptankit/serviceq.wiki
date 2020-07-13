@@ -17,3 +17,5 @@ You might need a reboot after making the changes.
 ### Large timeout value on outgoing requests
 
 While making request to downstream nodes, ServiceQ considers **OUTGOING_REQUEST_TIMEOUT** (present in _sq.properties_) value as timeout. Default is set to 5s. If you are seeing latency or repeated timeouts, it is possible that this value is not set according to your cluster setup and it needs to be modified in line with average response time of the downstream nodes. Having lower value is preferable to allow ServiceQ to quickly retry the request on another node and improving overall turnaround time.
+
+You will need to restart ServiceQ after making the changes.
