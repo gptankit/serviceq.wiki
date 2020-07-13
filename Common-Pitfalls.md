@@ -14,8 +14,10 @@ If you want to persist it across reboots, edit _/etc/security/limits.conf_, unco
 
 You might need a reboot after making the changes.
 
+For mac, refer https://wilsonmar.github.io/maximum-limits/
+
 ### Large timeout value on outgoing requests
 
 While sending request to downstream nodes, ServiceQ considers **OUTGOING_REQUEST_TIMEOUT** (present in _sq.properties_) value as timeout. Default is set to 5s. If you are seeing latency or repeated timeouts, it is possible that this value is not set according to your cluster setup and it needs to be modified in line with average response time of the downstream nodes. Having lower value is preferable to allow ServiceQ to quickly retry the request on another node and improving overall turnaround time. 
 
-As an example, if average response time is 1s, timeout can be configured as 1s or max 2s.
+As an example, if average response time is 1s, timeout can be configured as 1s or max 2s for best performance.
