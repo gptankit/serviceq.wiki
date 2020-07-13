@@ -1,6 +1,6 @@
 # ServiceQ
 
-ServiceQ is a HTTP load balancer and deferred request queue. All incoming HTTP/HTTPS requests are load balanced across multiple endpoints based on an intuitive algorithm and are buffered in case of network failures or api errors. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system. 
+ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP/HTTPS requests are load balanced across multiple endpoints based on an adaptive algorithm and are buffered in case of total cluster failures (e.g network failures or api errors). The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system. 
 
 ### Configuration
 -----------------
@@ -16,22 +16,22 @@ PROTO=http (same for http and https)
 ### Service Endpoints
 ---------------------
 
-The group of upstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
+The group of downstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
 
 <pre>
-ENDPOINTS=https://api.server2.com,https://api.server0.com:8000,https://api.server1.com:8001
+ENDPOINTS=http://my.server1.com:8080,http://my.server2.com:8080,http://my.server3.com:8080
 </pre>
 
 ### Concurrency Peak
 --------------------
 
-ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services (any of ab, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and deferred queue are governed by this limit. 
+ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of downstream services. That is why it is encouraged to load test services (any of the load testers - ab, wrk, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and deferred queue are governed by this limit.
 
 <pre>
 CONCURRENCY_PEAK=2048
 </pre>
 
-If the concurrency peak is achieved, ServiceQ will gladly respond with **429 Too Many Requests**. If due to any blockage, ServiceQ is unable to accept new connections, it will remain queued in the linux receive buffer, due to which clients may experience slowness. So, it is advisable to have client timeouts for such scenarios.
+If the concurrency peak is achieved, ServiceQ will gladly respond with **429 Too Many Requests**. If due to any block, ServiceQ is unable to accept new connections, it will remain queued in the linux receive buffer, due to which clients may experience slowness. So, it is advisable to have client timeouts for such scenarios.
 
 ### Deferred Request Queue
 --------------------------
@@ -54,7 +54,7 @@ DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 ### Routing Algorithm
 ---------------------
 
-ServiceQ's approach to routing involves building an error feedback loop on top of randomized+roundrobin algorithm. The routing algorithm takes into account the retry attempt and current/past service state in order to choose the best route possible. Due to inclusion of error feedback, the probability of choosing an unhealthy node reduces over time. So, if all nodes are up, there is <5% deviation, and it increases if few nodes are deemed unhealthy. If all nodes are down and ServiceQ fails to successfully process the request, the request is queued to be processed later (if eligible).
+ServiceQ's approach to routing involves building an error feedback loop on top of randomized+roundrobin algorithm. The routing algorithm takes into account the retry attempt and current/past service state in order to choose the best possible routing. Due to inclusion of error feedback, the probability of choosing an unhealthy node reduces over time. So, if all nodes are up, there is <5% deviation, and it increases if few nodes are deemed unhealthy. If all nodes are down and ServiceQ fails to successfully process the request, the request is queued to be processed later (if eligible).
 
 ### Cluster State and Behaviour
 -------------------------------
@@ -71,6 +71,16 @@ _n-node cluster unhealthy, n nodes down_
 
 Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferred request remains in the queue until minimum of one service is re-available. If there are active connections being accepted at this moment, they are forwarded concurrently to bufferred requests. There is no precedence logic here.
 
+### Outgoing Request Timeout
+----------------------------
+
+It is a good practice to set timeouts to outgoing requests, so time taking requests can be shorted, connections can be freed up and latency is kept in check. To enable this behaviour, ServiceQ adds a timeout to every outgoing request to cluster. The default value is 5s and should be kept low to allow retries to be faster.
+
+<pre>
+#Timeout (s) is added to each outgoing request to endpoints, the existing timeouts are overriden, value of -1 means no timeout
+OUTGOING_REQUEST_TIMEOUT=5
+</pre>
+
 ### Custom Response Headers
 ---------------------------
 
@@ -83,10 +93,10 @@ CUSTOM_RESPONSE_HEADERS=Connection: keep-alive|Server
 ### Client Responses
 --------------------
 
-If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
+If downstream and clients are both alive, ServiceQ simply tunnels the response from downstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
 
 <pre>
-Upstream Connected            - Tunneled Response
+Downstream Connected          - Tunneled Response
 Concurrent Conn Limit Exceed  - 429 Too Many Requests ({"sq_msg": "Request Discarded"})
 All Nodes Are Down            - 503 Service Unavailable ({"sq_msg": "Request Buffered"})
 Request Timed Out             - 504 Gateway Timeout
@@ -97,16 +107,16 @@ Undeterministic Error         - 502 Bad Gateway
 ### Error Detection and Logging
 -------------------------------
 
-ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
+ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes downstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
 
 <pre>
 ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
-ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, UPSTREAM_DOWN]
-ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
-ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
+ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, DOWNSTREAM_DOWN]
+ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, DOWNSTREAM_TIMED_OUT]
+ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, DOWNSTREAM_TIMED_OUT]
 </pre>
 
-The data errors detected by upstream are tunneled directly to client without logging.
+The data related errors detected by downstream are tunneled directly to client without logging.
 
 ### HTTP over TLS/SSL
 
@@ -126,5 +136,5 @@ SSL_PRIVATE_KEY_FILE=/usr/certs/key.pem
 To improve on the TLS performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key. When using _keep-alive_, an optional timeout can be added after which the persistent TCP connection will be dropped and client has to re-establish connection.
 
 <pre>
-KEEP_ALIVE_TIMEOUT=120000
+KEEP_ALIVE_TIMEOUT=120
 </pre>
