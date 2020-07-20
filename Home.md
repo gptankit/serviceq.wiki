@@ -120,7 +120,7 @@ The data related errors detected from upstream are tunneled directly to client w
 
 ### HTTPS support
 
-ServiceQ comes with complete SSL support making proxy connections more secure. By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
+ServiceQ comes with complete TLS/SSL support making proxy connections more secure. By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
  
 <pre>
 SSL_ENABLE=true
@@ -130,13 +130,13 @@ SSL handshake requires a SSL certificate and a private key. There are two ways t
 
 **Automatic**
 
-ServiceQ can automatically validate, fetch and store SSL certificate and private key from designated CA (Let's Encrypt). It can be enabled by setting SSL_AUTO_ENABLE to true.
+ServiceQ can automatically issue and store SSL certificate and private key from designated CA (Let's Encrypt). It can be enabled by setting SSL_AUTO_ENABLE to true.
 
 <pre>
 SSL_AUTO_ENABLE=true
 </pre>
 
-In order for verification process to succeed, user also needs to configure below information -
+In order for issuance process to succeed, user also needs to configure below information -
 
 <pre>
 # Any path with appropriate permissions will work
