@@ -139,7 +139,7 @@ SSL_AUTO_ENABLE=true
 In order for issuance process to succeed, user also needs to configure below information -
 
 <pre>
-# Any path with appropriate permissions will work
+# Any path with appropriate read/write permissions will work
 SSL_AUTO_CERTIFICATE_DIR=/etc/ssl/certs 
 # Any email
 SSL_AUTO_EMAIL=me@mydomain.com
@@ -156,7 +156,7 @@ Note that SSL_AUTO_ENABLE=true is only considered if SSL_ENABLE=true.
 Self obtain SSL certificate and private key files from a CA and configure as below - 
 
 <pre>
-# Any path with appropriate permissions will work
+# Any path with appropriate read permissions will work
 SSL_CERTIFICATE_FILE=/usr/certs/cert.pem
 SSL_PRIVATE_KEY_FILE=/usr/certs/key.pem
 </pre>
