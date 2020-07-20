@@ -77,7 +77,7 @@ Error rate shoots to 100%, and request is bufferred in a FIFO queue. The bufferr
 It is a good practice to set timeouts to outgoing requests, so time taking requests can be shorted, connections can be freed up and latency is kept in check. To enable this behaviour, ServiceQ adds a timeout to every outgoing request to cluster. The default value is 5s and should be kept low to allow retries to be faster.
 
 <pre>
-#Timeout (s) is added to each outgoing request to endpoints, the existing timeouts are overriden, value of -1 means no timeout
+# Timeout (s) is added to each outgoing request to endpoints, the existing timeouts are overriden, value of -1 means no timeout
 OUTGOING_REQUEST_TIMEOUT=5
 </pre>
 
@@ -110,30 +110,60 @@ Undeterministic Error         - 502 Bad Gateway
 ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
 
 <pre>
-ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
-ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, UPSTREAM_DOWN]
-ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
-ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
+ServiceQ: 2020/06/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
+ServiceQ: 2020/06/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, UPSTREAM_DOWN]
+ServiceQ: 2020/06/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
+ServiceQ: 2020/06/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
 </pre>
 
 The data related errors detected from upstream are tunneled directly to client without logging.
 
-### HTTP over TLS/SSL
+### HTTPS support
 
-ServiceQ comes with HTTP over TLS/SSL support making proxy connections more secure. By default, SSL is disabled. User can enable it by setting SSL_ENABLE key and providing certificate and private key files.
-
-Enable SSL connections
+ServiceQ comes with complete SSL support making proxy connections more secure. By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
+ 
 <pre>
-SSL_ENABLE=false
+SSL_ENABLE=true
 </pre>
 
-Path to certificate and private key used for TLS handshake
+SSL handshake requires a SSL certificate and a private key. There are two ways to add them in ServiceQ - 
+
+**Automatic**
+
+ServiceQ can automatically validate, fetch and store SSL certificate and private key from designated CA (Let's Encrypt). It can be enabled by setting SSL_AUTO_ENABLE to true.
+
 <pre>
+SSL_AUTO_ENABLE=true
+</pre>
+
+In order for verification process to succeed, user also needs to configure below information -
+
+<pre>
+# Any path with appropriate permissions will work
+SSL_AUTO_CERTIFICATE_DIR=/etc/ssl/certs 
+# Any email
+SSL_AUTO_EMAIL=me@mydomain.com
+# Domain pointing to whichever IP/port serviceq is running
+SSL_AUTO_DOMAIN_NAMES=myservice.com
+# Renew before x days of expiration
+SSL_AUTO_RENEW_BEFORE=30
+</pre>
+
+Note that SSL_AUTO_ENABLE=true is only considered if SSL_ENABLE=true.
+
+**Manual**
+
+Self obtain SSL certificate and private key files from a CA and configure as below - 
+
+<pre>
+# Any path with appropriate permissions will work
 SSL_CERTIFICATE_FILE=/usr/certs/cert.pem
 SSL_PRIVATE_KEY_FILE=/usr/certs/key.pem
 </pre>
 
-To improve on the TLS performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key. When using _keep-alive_, an optional timeout can be added after which the persistent TCP connection will be dropped and client has to re-establish connection.
+Note that manual mode is only considered if SSL_ENABLE=true and SSL_AUTO_ENABLE=false.
+
+To improve on SSL performance, it is advisable to add _keep-alive_ header to the CUSTOM_RESPONSE_HEADERS key. When using _keep-alive_, an optional timeout can be added after which the persistent TCP connection will be dropped and client has to re-establish connection.
 
 <pre>
 KEEP_ALIVE_TIMEOUT=120
