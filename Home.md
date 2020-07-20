@@ -16,7 +16,7 @@ PROTO=http (same for http and https)
 ### Service Endpoints
 ---------------------
 
-The group of downstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
+The group of upstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
 
 <pre>
 ENDPOINTS=http://my.server1.com:8080,http://my.server2.com:8080,http://my.server3.com:8080
@@ -25,7 +25,7 @@ ENDPOINTS=http://my.server1.com:8080,http://my.server2.com:8080,http://my.server
 ### Concurrency Peak
 --------------------
 
-ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of downstream services. That is why it is encouraged to load test services (any of the load testers - ab, wrk, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and deferred queue are governed by this limit.
+ServiceQ can handle and distribute concurrent requests pretty well, and is only limited by the load handling capabilities of upstream services. That is why it is encouraged to load test services (any of the load testers - ab, wrk, jmeter, httpress would do) and find out maximum load the cluster can take. Determining this at cluster level is important because the bottleneck is usually a central database or message queue or throttled third party service, being accessed from all services. Both the active connections and deferred queue are governed by this limit.
 
 <pre>
 CONCURRENCY_PEAK=2048
@@ -93,10 +93,10 @@ CUSTOM_RESPONSE_HEADERS=Connection: keep-alive|Server
 ### Client Responses
 --------------------
 
-If downstream and clients are both alive, ServiceQ simply tunnels the response from downstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
+If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
 
 <pre>
-Downstream Connected          - Tunneled Response
+Upstream Connected          - Tunneled Response
 Concurrent Conn Limit Exceed  - 429 Too Many Requests ({"sq_msg": "Request Discarded"})
 All Nodes Are Down            - 503 Service Unavailable ({"sq_msg": "Request Buffered"})
 Request Timed Out             - 504 Gateway Timeout
@@ -107,16 +107,16 @@ Undeterministic Error         - 502 Bad Gateway
 ### Error Detection and Logging
 -------------------------------
 
-ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes downstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
+ServiceQ detects and logs three types of errors: ServiceQ Flooded (Error Code 601), Service Unavailability (Error Code 701) and HTTP Request (Error Code 702) errors. Error Code 702 includes upstream timeouts, malformed request and unexpected connection loss. Errors are logged to _/usr/local/serviceq/logs/serviceq_error.log_ and follow this format -
 
 <pre>
 ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 601, SERVICEQ_FLOODED]
-ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, DOWNSTREAM_DOWN]
-ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, DOWNSTREAM_TIMED_OUT]
-ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, DOWNSTREAM_TIMED_OUT]
+ServiceQ: 2018/04/18 14:10:28 Error detected on https://api.server0.org:8001 [Code: 701, UPSTREAM_DOWN]
+ServiceQ: 2018/04/18 14:11:12 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
+ServiceQ: 2018/04/18 14:13:33 Error detected on https://api.server1.org:8002 [Code: 702, UPSTREAM_TIMED_OUT]
 </pre>
 
-The data related errors detected by downstream are tunneled directly to client without logging.
+The data related errors detected from upstream are tunneled directly to client without logging.
 
 ### HTTP over TLS/SSL
 
