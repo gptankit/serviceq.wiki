@@ -1,6 +1,6 @@
 # ServiceQ
 
-ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP requests are routed via a probabilistic algorithm to the HTTP cluster in case of partial cluster shutdown and are buffered in case of total cluster shutdown. The probabilistic routing ensures that a down node gradually receives lesser requests over time allowing reduced failures. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the cluster.
+ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP requests are routed to the cluster via a probabilistic algorithm in case of partial cluster shutdown (few nodes down) and are buffered in case of total cluster shutdown (all nodes down). The probabilistic routing ensures that a down node gradually receives lesser requests over time allowing reduced failures. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the cluster.
 
 Below graph shows the routing probability (P) on a down node (D) in a 8-node cluster with respect to number of requests (r). Notice how quickly the probability reduces as and when the incoming requests on D starts to fail. Depending on the rate of request, it will only take a few seconds (sometimes even milliseconds) to move all requests away from D, thus ensuring more requests are routed to healthier nodes. Note that, even when requests keep failing on D (however less), ServiceQ retries them on other nodes until they succeed.
 
