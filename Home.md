@@ -135,7 +135,8 @@ ServiceQ: 2020/06/18 14:13:33 Error detected on https://api.server1.org:8002 [Co
 
 The data related errors detected from upstream are tunneled directly to client without logging.
 
-### HTTPS support
+### HTTPS Support
+-----------------
 
 ServiceQ comes with complete TLS/SSL support making proxy connections more secure. By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
  
