@@ -1,6 +1,21 @@
 # ServiceQ
 
-ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP/HTTPS requests are load balanced across multiple endpoints based on an adaptive algorithm and are buffered in case of total cluster failures (e.g network failures or api errors). The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system. 
+ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP/HTTPS requests are routed via a probabilistic algorithm to the cluster of upstream nodes and are buffered in case of total cluster shutdown (e.g network failures or api errors). The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the system.
+
+Below graph shows the routing probability (P) on a down node (D) in a 8-node cluster with respect to number of requests (r). Notice how quickly the probability reduces as and when the incoming requests on D starts to fail. Depending on the rate of request, it will only take a few seconds (sometimes even milliseconds) to move all requests away from D, thus ensuring more requests gets routed to healthier nodes. Note that, even when requests fail on D (however less), ServiceQ retries them on other nodes until they succeed.
+
+<p>
+<img src="https://github.com/gptankit/illustrations/blob/master/serviceq/prob-8.png?raw=true" style="width:50%"/> 
+</p>
+
+If the request fails on all nodes in the cluster, ServiceQ buffers the request. It then periodically retries them on the cluster, until they succeed. If the buffer is full, all incoming requests get rejected. Below is the state transition diagram diagram of an incoming request.
+
+<b>R</b>: (Request), <b>G</b>: (ServiceQ Router), <b>Q</b>: (ServiceQ Deferred Queue), <b>PCS</b>: (Partial Cluster Shutdown), <b>TCS</b>: (Total Cluster Shutdown)
+
+<p>
+<img src="https://github.com/gptankit/illustrations/blob/master/serviceq/markov_chain.png?raw=true" style="width:50%"/> 
+</p>
+
 
 ### Configuration
 -----------------
