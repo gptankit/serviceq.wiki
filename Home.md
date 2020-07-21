@@ -11,7 +11,7 @@ Below graph shows the routing probability (P) on a down node (D) in a 8-node clu
 If the request fails on all the nodes, ServiceQ buffers the request. It then periodically retries them on the cluster, until they succeed. If the buffer is full, all incoming requests get rejected. Below is the state transition diagram of the system with respect to an incoming request.
 
 <b>R</b>: (Incoming Request)<br/>
-<b>G</b>: (ServiceQ Router), <b>Q</b>: (ServiceQ Deferred Queue)<br/>
+<b>G</b>: (ServiceQ Entry Point), <b>Q</b>: (ServiceQ Buffer)<br/>
 <b>PCS</b>: (Partial Cluster Shutdown), <b>TCS</b>: (Total Cluster Shutdown)<br/>
 
 <p>
