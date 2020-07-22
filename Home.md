@@ -138,7 +138,7 @@ The data related errors detected from upstream are tunneled directly to client w
 ### HTTPS Support
 -----------------
 
-ServiceQ comes with complete TLS/SSL support making proxy connections more secure. ServiceQ can act both as a TlS terminating proxy and TLS forwarding proxy. It means even though connection between client and ServiceQ can be secured by configuring ServiceQ with TLS, you can still choose to configure ENDPOINTS with either HTTP or HTTPS urls and ServiceQ will forward the request.
+ServiceQ comes with complete TLS/SSL support making proxy connections more secure. ServiceQ can act both as a TLS terminating proxy or a TLS forwarding proxy. It means even though connection between client and ServiceQ can be secured by configuring ServiceQ with TLS, you can still choose to configure ENDPOINTS with either HTTP or HTTPS urls and ServiceQ will forward the request.
 
 By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
  
