@@ -2,7 +2,7 @@
 
 ServiceQ is a fault-tolerant HTTP load balancer. All incoming HTTP requests are routed to the cluster via a probabilistic algorithm in case of partial cluster shutdown (few nodes down) and are buffered in case of total cluster shutdown (all nodes down). The probabilistic routing ensures that a down node temporally receives lesser requests leading to reduced failures. The buffering provides assurance to clients that the requests will be executed irrespective of the present state of the cluster.
 
-Below graph shows the routing probability (P) on a down node (D) in a 8-node cluster with respect to number of requests (r). Notice how quickly the probability reduces as and when the incoming requests on D starts to fail. Depending on the rate of request, it will only take a few seconds (sometimes even milliseconds) to move all requests away from D, thus ensuring more requests are routed to healthier nodes. Note that, even when requests keep failing on D (however less), ServiceQ retries them on other nodes until they succeed.
+Below graph shows the routing probability (P) on a down node (D) in a 8-node cluster with respect to number of requests (r). Notice how quickly the probability reduces as and when the incoming requests on D start to fail. Depending on the rate of request, it will only take a few seconds (sometime even milliseconds) to move all requests away from D, thus ensuring more requests are routed to healthier nodes. Note that, even when requests keep failing on D (however less), ServiceQ retries them on other nodes until they succeed.
 
 <p>
 <img src="https://github.com/gptankit/illustrations/blob/master/serviceq/prob-8.png?raw=true" style="width:50%"/> 
@@ -22,18 +22,18 @@ If the request fails on all the nodes, ServiceQ buffers the request. It then per
 ### Configuration
 -----------------
 
-All configurations are handled by file _sq.properties_. The permanent location of this file is _/usr/local/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added to a separate line and can be commented by a # prefix. 
+All configurations are handled in file _sq.properties_. after install, the permanent location of this file is _/usr/local/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added on a separate line and can be commented by a # prefix. 
 
 <pre>
 LISTENER_PORT=5252
 
-PROTO=http (same for http and https)
+PROTO=http (for both http and https)
 </pre>
 
 ### Service Endpoints
 ---------------------
 
-The group of upstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
+A group of upstream services, deployed on a set of servers/ports, can be added as a comma-separated list to ENDPOINTS. Make sure scheme is added to every endpoint with an optional port. If port is not provided, ServiceQ will consider http and https endpoints to be running on 80 and 443 respectively. Although not suggestible, but endpoint list can contain a combination of services running on both http and https scheme.
 
 <pre>
 ENDPOINTS=http://my.server1.com:8080,http://my.server2.com:8080,http://my.server3.com:8080
@@ -113,7 +113,7 @@ CUSTOM_RESPONSE_HEADERS=Connection: keep-alive|Server
 If upstream and clients are both alive, ServiceQ simply tunnels the response from upstream to client. In case of failures, relevant responses are provided to help the client recover. For example -  
 
 <pre>
-Upstream Connected          - Tunneled Response
+Upstream Connected            - Tunneled Response
 Concurrent Conn Limit Exceed  - 429 Too Many Requests ({"sq_msg": "Request Discarded"})
 All Nodes Are Down            - 503 Service Unavailable ({"sq_msg": "Request Buffered"})
 Request Timed Out             - 504 Gateway Timeout
@@ -138,7 +138,9 @@ The data related errors detected from upstream are tunneled directly to client w
 ### HTTPS Support
 -----------------
 
-ServiceQ comes with complete TLS/SSL support making proxy connections more secure. By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
+ServiceQ comes with complete TLS/SSL support making proxy connections more secure. ServiceQ can act both as a TlS terminating proxy and TLS forwarding proxy. It means even though connection between client and ServiceQ can be secured by configuring ServiceQ with TLS, you can still choose to configure ENDPOINTS with either HTTP or HTTPS urls and ServiceQ will forward the request.
+
+By default, SSL is disabled. It can be enabled by setting SSL_ENABLE to true.
  
 <pre>
 SSL_ENABLE=true
