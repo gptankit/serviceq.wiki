@@ -71,7 +71,7 @@ Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
 ### Upfront Request Queue
 -------------------------
 
-ServiceQ can also be used to process requests asynchronously right from the beginning. This behaviour puts the incoming request in an upfront queue and immediately returns to the client. The request is then processed from the queue rather than synchronously. The formats defined in Q_REQUEST_FORMATS list are applicable for upfront queueing as well.
+ServiceQ can also be used to process requests asynchronously right from the moment the request lands. This behaviour puts the incoming request in an upfront queue and immediately returns to the client. The request is then processed from the queue rather than synchronously. The formats defined in Q_REQUEST_FORMATS list are applicable for upfront queueing as well.
 
 Enable/Disable upfront queue
 <pre>
