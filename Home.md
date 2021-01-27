@@ -60,12 +60,22 @@ Enable/Disable deferred queue
 ENABLE_DEFERRED_Q=true
 </pre>
 
-Format of Request to enable deferred queue for (Suffix ! if disabling for a single method+route combination). First token should always be method followed by optional route and optional !. This option only works if ENABLE_DEFERRED_Q=true. Few examples -
+Format of Request to enable deferred queue for (Suffix '!' if disabling for a single method+route combination). First token should always be method followed by optional route and optional exclamation mark (!). Few examples -
 <pre>
-DEFERRED_Q_REQUEST_FORMATS=ALL (buffer all)
-DEFERRED_Q_REQUEST_FORMATS=POST,PUT,PATCH,DELETE (buffer these methods)
-DEFERRED_Q_REQUEST_FORMATS=POST /orders !,POST,PUT /orders,PATCH,DELETE (buffer POST except /orders, block PUT except PUT /orders)
-DEFERRED_Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
+Q_REQUEST_FORMATS=ALL (buffer all)
+Q_REQUEST_FORMATS=POST,PUT,PATCH,DELETE (buffer these methods)
+Q_REQUEST_FORMATS=POST /orders !,POST,PUT /orders,PATCH,DELETE (buffer POST except /orders, block PUT except PUT /orders)
+Q_REQUEST_FORMATS=POST /orders,PATCH (buffer POST /orders, PATCH)
+</pre>
+
+### Upfront Request Queue
+-------------------------
+
+ServiceQ can also be used to process requests asynchronously right from the beginning. This behaviour puts the incoming request in an upfront queue and immediately returns to the client. The request is then processed from the queue rather than synchronously. The formats defined in Q_REQUEST_FORMATS list are applicable for upfront queueing as well.
+
+Enable/Disable upfront queue
+<pre>
+ENABLE_UPFRONT_Q=true
 </pre>
 
 ### Routing Algorithm
