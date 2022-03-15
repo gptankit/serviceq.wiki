@@ -22,7 +22,7 @@ If the request fails on all the nodes, ServiceQ buffers the request. It then per
 ### Configuration
 -----------------
 
-All configurations are handled in file _sq.properties_. after install, the permanent location of this file is _/usr/local/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added on a separate line and can be commented by a # prefix. 
+All configurations are handled in the file _sq.properties_ (it closely resembles a typical INI file). After installation is finished, the permanent location of this file is _/usr/local/serviceq/config/sq.properties_. There are 4 mandatory properties - LISTENER_PORT, PROTO, ENDPOINTS, CONCURRENCY_PEAK and rest are optional or to be left default. Default _LISTENER_PORT_ is _5252_ and default _PROTO_ is _http_. Every property is added on a separate line and can be commented by a # prefix. 
 
 <pre>
 LISTENER_PORT=5252
